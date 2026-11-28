@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
-import Script from 'next/script'
+import { Analytics as VercelAnalytics } from '@vercel/analytics/next'
 import './globals.css'
 import Header from '@/components/Header'
 import AnalyticsListener from '@/components/AnalyticsListener'
+import TrackingScripts from '@/components/TrackingScripts'
+import { GOOGLE_SITE_VERIFICATION } from '@/lib/analytics'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 import Footer from '@/components/Footer'
 import WhatsAppWidget from '@/components/WhatsAppWidget'
@@ -28,7 +30,8 @@ export const metadata: Metadata = {
     template: '%s · De Sal y Estrella',
   },
   description: SITE_DESCRIPTION,
-  alternates: { canonical: '/' },
+  alternates: { canonical: '/', languages: { es: '/', en: '/en' } },
+  ...(GOOGLE_SITE_VERIFICATION ? { verification: { google: GOOGLE_SITE_VERIFICATION } } : {}),
   openGraph: {
     type: 'website',
     locale: 'es_CL',
@@ -54,15 +57,8 @@ export default function RootLayout({
           <Footer />
         </SiteChrome>
         <AnalyticsListener />
-        <Script src="https://www.googletagmanager.com/gtag/js?id=G-84W0J5FR36" strategy="afterInteractive" />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-84W0J5FR36');
-          `}
-        </Script>
+        <TrackingScripts />
+        <VercelAnalytics />
       </body>
     </html>
   )

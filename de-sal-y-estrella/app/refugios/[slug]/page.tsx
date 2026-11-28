@@ -16,7 +16,7 @@ import { hasAssetRef } from '@/utils/hasAssetRef'
 import { AmenityIcon } from '@/components/AmenityIcon'
 import { IconUsers, IconBed, IconBath, IconBrandWhatsapp, IconStarFilled, IconClock24, IconGift, IconMapPin } from '@tabler/icons-react'
 import type { Metadata } from 'next'
-import { AIRBNB_PROFILE_URL, DIRECT_BOOKING_PERK, SITE_URL, assistantLink, getLocationInfo, getRating, whatsappLink } from '@/lib/site'
+import { AIRBNB_PROFILE_URL, CHECKIN_TIME, CHECKOUT_TIME, DIRECT_BOOKING_PERK, SITE_NAME, SITE_URL, WHATSAPP_NUMBER, assistantLink, getLocationInfo, getRating, whatsappLink } from '@/lib/site'
 import type { Testimonial } from '@/types'
 
 // Revalidación ISR (5 min) para balance entre frescura y rendimiento
@@ -112,7 +112,6 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
   const locationInfo = getLocationInfo(property)
   const hostProfileUrl = property.airbnbProfileUrl || settings.airbnbProfileUrl || AIRBNB_PROFILE_URL
 
-  const firstValid = property.gallery?.find(hasAssetRef)
 
   return (
     <div className="bg-salt dark:bg-gray-900">
@@ -398,17 +397,39 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
               '@type': 'LodgingBusiness',
               name: property.name,
               url: `${SITE_URL}/refugios/${slug}`,
-              address: { '@type': 'PostalAddress', addressLocality: property.location || undefined, addressCountry: 'CL' },
+              telephone: `+${WHATSAPP_NUMBER}`,
+              address: {
+                '@type': 'PostalAddress',
+                streetAddress: locationInfo?.street,
+                addressLocality: locationInfo?.city || property.location || undefined,
+                addressRegion: locationInfo?.region,
+                addressCountry: 'CL',
+              },
               ...(rating
                 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: rating.rating, reviewCount: rating.reviewCount, bestRating: 5 } }
                 : {}),
-              image: firstValid ? urlFor(firstValid)?.width(1200).height(800).quality(80).url() : undefined,
-              description: property.tagline || '',
+              image: (property.gallery || [])
+                .filter(hasAssetRef)
+                .slice(0, 6)
+                .map(img => urlFor(img).width(1200).height(800).quality(80).url()),
+              description: property.metaDescription || property.tagline || '',
+              checkinTime: CHECKIN_TIME,
+              checkoutTime: CHECKOUT_TIME,
+              ...(priceInfo ? { priceRange: `Desde ${priceInfo.display} por noche` } : {}),
+              containsPlace: {
+                '@type': 'Accommodation',
+                name: property.name,
+                ...(property.capacity ? { occupancy: { '@type': 'QuantitativeValue', maxValue: property.capacity } } : {}),
+                ...(property.bedrooms ? { numberOfBedrooms: property.bedrooms } : {}),
+                ...(property.bathrooms ? { numberOfBathroomsTotal: property.bathrooms } : {}),
+              },
               amenityFeature: (property.amenities || []).map(a => ({
                 '@type': 'LocationFeatureSpecification',
-                name: a
-              }))
-            })
+                name: a,
+                value: true,
+              })),
+              parentOrganization: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+            }),
           }}
         />
       </div>

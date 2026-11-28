@@ -49,7 +49,15 @@ export function assistantLink(text?: string) {
 export const DIRECT_BOOKING_PERK = 'Un detalle de bienvenida esperándote'
 
 // Ubicación de cada refugio: dirección para el mapa y tiempos aproximados.
-type LocationInfo = { mapQuery: string; area: string; nearby: { place: string; time: string }[] }
+type LocationInfo = {
+  mapQuery: string
+  area: string
+  // Dirección para Google (datos estructurados)
+  street: string
+  city: string
+  region: string
+  nearby: { place: string; time: string }[]
+}
 
 const LOCATION_BY_NAME: { match: RegExp; info: LocationInfo }[] = [
   {
@@ -57,6 +65,9 @@ const LOCATION_BY_NAME: { match: RegExp; info: LocationInfo }[] = [
     info: {
       mapQuery: 'Aqua Resort, Avenida Las Higueras 671, La Serena, Chile',
       area: 'Avenida del Mar, La Serena',
+      street: 'Avenida Las Higueras 671',
+      city: 'La Serena',
+      region: 'Coquimbo',
       nearby: [
         { place: 'Playa', time: 'cruzando la Avenida del Mar' },
         { place: 'Centro de La Serena', time: '15 min en auto' },
@@ -70,6 +81,9 @@ const LOCATION_BY_NAME: { match: RegExp; info: LocationInfo }[] = [
     info: {
       mapQuery: 'José Miguel Camilo 442, Pichilemu, Chile',
       area: 'Pichilemu',
+      street: 'José Miguel Camilo 442',
+      city: 'Pichilemu',
+      region: "O'Higgins",
       nearby: [
         { place: 'Playa', time: 'a pasos' },
         { place: 'Punta de Lobos', time: '10 min en auto' },
@@ -83,3 +97,10 @@ export function getLocationInfo(p: { name?: string; location?: string }): Locati
   const haystack = `${p.name || ''} ${p.location || ''}`
   return LOCATION_BY_NAME.find(l => l.match.test(haystack))?.info ?? null
 }
+
+// Horarios de llegada y salida (iguales en los 3 refugios)
+export const CHECKIN_TIME = '15:00'
+export const CHECKOUT_TIME = '11:00'
+
+// Largo mínimo (caracteres) para que un artículo del blog aparezca en Google y en el sitemap (~300 palabras)
+export const MIN_INDEXABLE_TEXT = 1800

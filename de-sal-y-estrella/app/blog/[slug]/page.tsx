@@ -1,3 +1,4 @@
+import { MIN_INDEXABLE_TEXT } from '@/lib/site'
 import { client } from '@/lib/sanity.client'
 import { notFound } from 'next/navigation'
 import { groq } from 'next-sanity'
@@ -29,8 +30,8 @@ export const revalidate = 300
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const post = await client.fetch<{ title: string; excerpt?: string; mainImage?: SanityImage } | null>(
-    groq`*[_type == "blogPost" && slug.current == $slug][0]{ title, excerpt, mainImage }`,
+  const post = await client.fetch<{ title: string; excerpt?: string; mainImage?: SanityImage; textLength?: number } | null>(
+    groq`*[_type == "blogPost" && slug.current == $slug][0]{ title, excerpt, mainImage, "textLength": length(pt::text(body)) }`,
     { slug }
   )
   if (!post) return {}
@@ -39,6 +40,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: post.title,
     description: post.excerpt,
     alternates: { canonical: `/blog/${slug}` },
+    // Artículos muy cortos no se muestran en Google (contenido "delgado" baja la calidad de todo el sitio)
+    ...((post.textLength ?? 0) < MIN_INDEXABLE_TEXT ? { robots: { index: false, follow: true } } : {}),
     openGraph: { title: post.title, description: post.excerpt, type: 'article', images: [{ url: image, width: 1200, height: 630 }] },
   }
 }
