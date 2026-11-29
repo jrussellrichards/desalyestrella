@@ -3,20 +3,23 @@ import Image from 'next/image'
 import { IconStarFilled, IconUsers, IconBed, IconBath, IconArrowRight } from '@tabler/icons-react'
 import { Property } from '@/types'
 import { urlFor } from '@/lib/image'
-import { computeDisplayPrice } from '@/utils/pricing'
+import { computeDisplayPrice, formatCLP } from '@/utils/pricing'
+import { getFromPrice } from '@/lib/beds24'
 import { hasAssetRef } from '@/utils/hasAssetRef'
 import { getRating } from '@/lib/site'
 
 const formatRating = (n: number) => n.toFixed(2).replace('.', ',')
 
-// Tarjeta de refugio con foto, calificación, capacidad y precio "desde"
-export default function RefugioCard({ property }: { property: Property }) {
+// Tarjeta de refugio con foto, calificación, capacidad y precio "desde".
+// El precio sale de Beds24 (el mismo que recibe Airbnb); si no hay, del precio base de Sanity.
+export default async function RefugioCard({ property }: { property: Property }) {
   const cover = property.gallery?.find(hasAssetRef)
   const img = cover
     ? urlFor(cover).width(900).height(700).fit('crop').auto('format').url()
     : /pichilemu/i.test(property.location || '') ? '/destinos/pichilemu-cabana.jpg' : '/destinos/aqua-resort-playa.jpg'
   const rating = getRating(property)
-  const price = computeDisplayPrice(property)
+  const fromPrice = await getFromPrice({ propId: property.beds24PropId, roomId: property.beds24RoomId })
+  const price = fromPrice ? { display: formatCLP(fromPrice) } : computeDisplayPrice(property)
 
   return (
     <Link

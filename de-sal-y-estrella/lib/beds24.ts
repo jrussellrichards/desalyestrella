@@ -139,6 +139,13 @@ export function minPrice(prices: Record<string, number>, blocked: string[]) {
   return values.length ? Math.min(...values) : null
 }
 
+// Precio "desde" de una propiedad para las tarjetas: la noche libre más barata de los próximos 90 días
+export async function getFromPrice(ids: Ids) {
+  if (!ids.propId && !ids.roomId) return null
+  const [blocked, rates] = await Promise.all([getBlockedDates(ids), getNightlyPrices(ids)])
+  return minPrice(rates.prices, blocked)
+}
+
 // Para el diagnóstico: propiedades, habitaciones con sus IDs y cargos configurados
 export async function listProperties() {
   const props = await getProperties({}, 0)
