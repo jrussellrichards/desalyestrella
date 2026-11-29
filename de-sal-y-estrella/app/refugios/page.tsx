@@ -26,6 +26,8 @@ const query = groq`*[_type == "property"] | order(_createdAt asc){
   bathrooms,
   basePrice,
   seasonalAdjustments,
+  beds24PropId,
+  beds24RoomId,
   rating,
   reviewCount
 }`
